@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Memory Allocation Simulator</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <h1>Memory Allocation Simulator</h1>
+
+        <p>Operating System Memory Management</p>
+
+        <p class="header-description">
+            Simulate and compare different memory allocation algorithms.
+        </p>
+
+    </header>
+
+
+    <!-- 1. MEMORY CONFIGURATION -->
+    <section class="card">
+
+        <h2>1. Memory Configuration</h2>
+
+        <div class="form-group">
+
+            <label for="totalMemory">Total Memory (KB)</label>
+
+            <input
+                type="number"
+                id="totalMemory"
+                placeholder="Enter total memory"
+                min="1"
+            >
+
+        </div>
+
+        <h3>Memory Blocks</h3>
+
+        <div class="input-group">
+
+            <input
+                type="number"
+                id="blockSize"
+                placeholder="Block size (KB)"
+                min="1"
+            >
+
+            <button type="button" onclick="addBlock()">
+                Add Block
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Block ID</th>
+                        <th>Size (KB)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="blockTable">
+
+                    <tr>
+                        <td colspan="3">
+                            No memory blocks added yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- 2. PROCESS DETAILS -->
+    <section class="card">
+
+        <h2>2. Process Details</h2>
+
+        <div class="input-group">
+
+            <input
+                type="text"
+                id="processId"
+                placeholder="Process ID (P1)"
+            >
+
+            <input
+                type="number"
+                id="processSize"
+                placeholder="Process Size (KB)"
+                min="1"
+            >
+
+            <button type="button" onclick="addProcess()">
+                Add Process
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Process ID</th>
+                        <th>Size (KB)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="processTable">
+
+                    <tr>
+                        <td colspan="3">
+                            No processes added yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- 3. ALGORITHM SELECTION -->
+    <section class="card">
+
+        <h2>3. Select Allocation Algorithm</h2>
+
+        <div class="form-group">
+
+            <label for="algorithm">
+                Allocation Algorithm
+            </label>
+
+            <select id="algorithm">
+
+                <option value="first">First Fit</option>
+                <option value="best">Best Fit</option>
+                <option value="worst">Worst Fit</option>
+                <option value="next">Next Fit</option>
+
+            </select>
+
+        </div>
+
+        <button
+            type="button"
+            class="simulate-btn"
+            id="simulateBtn"
+            onclick="startSimulation()"
+        >
+            Start Simulation
+        </button>
+
+        <button
+            type="button"
+            class="reset-btn"
+            onclick="resetSimulation()"
+        >
+            Reset All
+        </button>
+
+        <p id="errorMessage" class="error-message"></p>
+
+    </section>
+
+
+    <!-- 4. ALGORITHM COMPARISON -->
+    <section class="card comparison-section">
+
+        <h2>4. Algorithm Performance Comparison</h2>
+
+        <p class="comparison-description">
+            Compare all four memory allocation algorithms
+            using the same memory blocks and processes.
+        </p>
+
+        <button
+            type="button"
+            class="compare-btn"
+            onclick="compareAlgorithms()"
+            id="compareBtn"
+        >
+            Compare All Algorithms
+        </button>
+
+        <p id="comparisonError" class="error-message"></p>
+
+        <div id="comparisonResults" hidden>
+
+            <h3 class="section-heading">
+                Comparison Statistics
+            </h3>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Allocated</th>
+                            <th>Failed</th>
+                            <th>Allocated Memory</th>
+                            <th>Internal Fragmentation</th>
+                            <th>Utilization</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="comparisonTable"></tbody>
+
+                </table>
+
+            </div>
+
+            <h3 class="section-heading">
+                Memory Utilization Comparison
+            </h3>
+
+            <div
+                id="utilizationChart"
+                class="chart-container"
+            ></div>
+
+            <h3 class="section-heading">
+                Internal Fragmentation Comparison
+            </h3>
+
+            <div
+                id="fragmentationChart"
+                class="chart-container"
+            ></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- 5. ALGORITHM EXPLANATION -->
+    <section class="card">
+
+        <h2>5. Understanding Memory Allocation Algorithms</h2>
+
+        <p class="section-description">
+            Learn how each memory allocation algorithm works.
+        </p>
+
+        <div class="algorithm-card">
+
+            <h3>1. First Fit</h3>
+
+            <p>
+                First Fit checks memory blocks from the beginning
+                and selects the first available block that is
+                large enough for the process.
+            </p>
+
+            <p>
+                <strong>Example:</strong>
+                If a process requires 200 KB and available blocks
+                are 100 KB, 300 KB and 500 KB, First Fit selects
+                the 300 KB block.
+            </p>
+
+        </div>
+
+
+        <div class="algorithm-card">
+
+            <h3>2. Best Fit</h3>
+
+            <p>
+                Best Fit searches all available memory blocks
+                and selects the smallest block that is large
+                enough to accommodate the process.
+            </p>
+
+            <p>
+                <strong>Example:</strong>
+                If a process requires 200 KB and available blocks
+                are 300 KB and 500 KB, Best Fit selects
+                the 300 KB block.
+            </p>
+
+        </div>
+
+
+        <div class="algorithm-card">
+
+            <h3>3. Worst Fit</h3>
+
+            <p>
+                Worst Fit searches all available memory blocks
+                and selects the largest suitable block.
+            </p>
+
+            <p>
+                <strong>Example:</strong>
+                If a process requires 200 KB and available blocks
+                are 300 KB and 500 KB, Worst Fit selects
+                the 500 KB block.
+            </p>
+
+        </div>
+
+
+        <div class="algorithm-card">
+
+            <h3>4. Next Fit</h3>
+
+            <p>
+                Next Fit works like First Fit, but starts searching
+                from the position where the previous allocation
+                was completed.
+            </p>
+
+            <p>
+                <strong>Example:</strong>
+                If the previous process was allocated in B2,
+                Next Fit starts searching from B3.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- 6. SIMULATION RESULTS -->
+    <section
+        class="card results-section"
+        id="resultsSection"
+        hidden
+    >
+
+        <h2>6. Simulation Results</h2>
+
+        <p class="selected-algorithm">
+
+            Selected Algorithm:
+
+            <strong id="selectedAlgorithm">
+                First Fit
+            </strong>
+
+        </p>
+
+
+        <!-- ADVANCED STATISTICS -->
+        <div class="stats-container">
+
+            <div class="stat-box">
+                <span>Total Memory</span>
+                <h3 id="totalMemoryResult">0 KB</h3>
+            </div>
+
+            <div class="stat-box">
+                <span>Allocated Processes</span>
+                <h3 id="allocatedCount">0 / 0</h3>
+            </div>
+
+            <div class="stat-box">
+                <span>Allocated Memory</span>
+                <h3 id="allocatedMemory">0 KB</h3>
+            </div>
+
+            <div class="stat-box">
+                <span>Free Memory</span>
+                <h3 id="freeMemory">0 KB</h3>
+            </div>
+
+            <div class="stat-box">
+                <span>Used Block Memory</span>
+                <h3 id="usedBlockMemory">0 KB</h3>
+            </div>
+
+            <div class="stat-box">
+                <span>Internal Fragmentation</span>
+                <h3 id="fragmentation">0 KB</h3>
+            </div>
+
+            <div class="stat-box">
+                <span>Memory Utilization</span>
+                <h3 id="utilization">0%</h3>
+            </div>
+
+        </div>
+
+
+        <!-- UTILIZATION PROGRESS BAR -->
+        <h3 class="section-heading">
+            Memory Utilization Progress
+        </h3>
+
+        <div class="progress-container">
+
+            <div class="progress-track">
+
+                <div
+                    id="utilizationProgress"
+                    class="progress-fill"
+                    style="width: 0%"
+                ></div>
+
+            </div>
+
+            <p id="progressLabel">0% Used</p>
+
+        </div>
+
+
+        <!-- MEMORY VISUALIZATION -->
+        <h3 class="section-heading">
+            Memory Visualization
+        </h3>
+
+        <div class="memory-legend">
+
+            <span>
+                <i class="legend-color allocated-color"></i>
+                Allocated
+            </span>
+
+            <span>
+                <i class="legend-color free-color"></i>
+                Free
+            </span>
+
+        </div>
+
+        <div
+            id="memoryVisualization"
+            class="memory-container"
+        ></div>
+
+
+        <!-- ALLOCATION TABLE -->
+        <h3 class="section-heading">
+            Allocation Details
+        </h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Process</th>
+                        <th>Process Size</th>
+                        <th>Allocated Block</th>
+                        <th>Block Size</th>
+                        <th>Internal Fragmentation</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="resultTable"></tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+        <div class="result-summary">
+
+            <p id="successSummary"></p>
+
+            <p id="failedSummary"></p>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>
+            Memory Allocation Simulator |
+            Operating Systems Project
+        </p>
+
+    </footer>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
